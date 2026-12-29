@@ -42,18 +42,17 @@ jobs:
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
       - name: Установка Godot и шаблонов экспорта
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          REPO="https://github.com"
           TAG="${GODOT_VERSION}-${RELEASE_NAME}"
-          BASE_URL="${REPO}/releases/download/${TAG}"
-
-          wget -q "${BASE_URL}/Godot_v${TAG}_linux.x86_64.zip"
+          gh release download "$TAG" --repo godotengine/godot -p "Godot_v${TAG}_linux.x86_64.zip"
           unzip -q "Godot_v${TAG}_linux.x86_64.zip"
           mv "Godot_v${TAG}_linux.x86_64" /usr/local/bin/godot
           chmod +x /usr/local/bin/godot
 
           mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}.${RELEASE_NAME}
-          wget -q "${BASE_URL}/Godot_v${TAG}_export_templates.tpz"
+          gh release download "$TAG" --repo godotengine/godot -p "Godot_v${TAG}_export_templates.tpz"
           unzip -q "Godot_v${TAG}_export_templates.tpz"
           mv templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}.${RELEASE_NAME}/
 
